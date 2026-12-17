@@ -307,7 +307,7 @@ function pic(it) {
   return `<span class="pic" role="img" aria-label="${esc(it.en)}">${it.e}</span>`;
 }
 
-const HAS = new Set(['town','cafe','school','shop','station','pet','castle','handball-marla','garde','football','handball-jonah','birthday','zoo','beach']);
+const HAS = new Set(['town','classroom','cafe','school','shop','station','pet','castle','handball-marla','garde','football','handball-jonah','birthday','zoo','beach']);
 const scene = (k, alt) => k && HAS.has(k) ? `<img class="scene" src="img/scene-${k}.webp" alt="${esc(alt || '')}" onerror="this.remove()">` : '';
 const thumb = (k, ic) => k && HAS.has(k) ? `<img class="th" src="img/scene-${k}.webp" alt="" onerror="this.outerHTML='<span class=ic>'+'\u2605'+'</span>'">` : `<span class="ic">${ic}</span>`;
 
@@ -1196,7 +1196,7 @@ function scramble() {
 function duelCats() {
   const deck = (list, make) => { let d = []; return () => { if (!d.length) d = shuffle(list.slice()); return make(d.pop()); }; };
   const fixed = en => ([q, ...a]) => { // en: Frage ist Englisch und wird vorgelesen; „Was heißt …“: deutsche Antworten
-    const de = /^Was heißt/.test(q), quote = (q.match(/„(.+?)“/) || [])[1] || '';
+    const de = /^Was heißt/.test(q) || /^What is (a |an )?„|in German/.test(q), quote = (q.match(/„(.+?)“/) || [])[1] || '';
     return { q, sayQ: en ? q.replace(/_+/g, ' … ').replace(/[„“]/g, '') : de ? quote : '', a: shuffle(a.map((o, k) => ({ html: esc(o), ok: k === 0 }))), sayA: de ? '' : a[0] };
   };
   if (kid === 'jonah') {

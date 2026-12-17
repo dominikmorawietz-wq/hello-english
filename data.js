@@ -73,6 +73,27 @@ const MROLE = [
     { q: "Cool! What did you do last weekend?", o: [["I visited my grandma."], ["I visit my grandma last weekend.", "„last weekend“ heißt Vergangenheit: I visited …"], ["I am visiting my grandma last weekend.", "„last weekend“ braucht das simple past: I visited …"]] },
     { q: "Have you got any pets?", o: [["No, I haven't, but I'd like a dog."], ["No, I don't have got.", "Kurzantwort: No, I haven't."], ["Yes, I am.", "Auf „Have you got …?“ antwortest du mit „have“: Yes, I have."]] },
     { q: "Do you want to meet tomorrow after school?", o: [["Sure! What time?"], ["Sure, I meet you yesterday.", "„tomorrow“ ist morgen, nicht gestern."], ["Tomorrow is a school.", "Das ergibt keinen Sinn. Frag lieber nach der Uhrzeit."]] } ] },
+  { t: 'In the English lesson', d: 'Unterricht: mit der Lehrerin sprechen', npc: 'Mrs Taylor', steps: [
+    { q: "Good morning, Marla. You're late!", o: [["Sorry I'm late. I missed the bus."], ["Sorry, I am late because the bus is missing me.", "Andersrum: Du hast den Bus verpasst: I missed the bus."], ["Good morning. I'm not late, you are early.", "Das klingt frech. Entschuldige dich lieber: Sorry I'm late."]] },
+    { q: "That's okay. Please open your books at page forty-two.", o: [["Page forty-two? Okay."], ["Page twenty-four? Okay.", "Hör genau hin: forty-two ist 42, nicht 24."], ["Page fourteen? Okay.", "Hör genau hin: forty-two ist 42."]] },
+    { q: "Can you read the first sentence, please?", o: [["Sorry, how do you say this word?"], ["Sorry, how do you say this word in English is?", "Das „is“ am Ende ist zu viel: How do you say this word?"], ["Sorry, I can't reading.", "Nach „can“ kommt die Grundform: I can't read."]] },
+    { q: "It's „thought“. Now, do the exercise in pairs, please.", o: [["Can I work with Lena?"], ["Can I working with Lena?", "Nach „can“ kommt die Grundform: Can I work …?"], ["I do the exercise yesterday.", "Die Aufgabe ist jetzt dran, nicht gestern."]] },
+    { q: "Yes, of course. Any questions?", o: [["What does „exercise“ mean in German?"], ["What means „exercise“?", "Fragen mit „does“: What does „exercise“ mean?"], ["How do you spell German?", "Das passt hier nicht. Du willst wissen, was ein Wort bedeutet."]] },
+    { q: "It means „Übung“. Don't forget your homework for Friday!", o: [["Okay. Which exercise is it?"], ["Okay. Which exercise it is?", "In Fragen steht „is“ vor „it“: Which exercise is it?"], ["I always forget my homework.", "Ehrlich, aber keine gute Antwort 😄. Frag lieber nach, welche Aufgabe es ist."]] } ] },
+  { t: 'Group work', d: 'Unterricht: Partner- und Gruppenarbeit', npc: 'Ben', steps: [
+    { q: "Hi! We're a team for this task. Have you got a pen? I forgot mine.", o: [["Sure, here you are."], ["Sure, here are you.", "Die feste Wendung heißt „Here you are.“"], ["Yes, I have got a pen yesterday.", "„yesterday“ passt nicht. Gib ihm einfach den Stift: Here you are."]] },
+    { q: "Thanks! So, what do we have to do?", o: [["We have to write a short text about our town."], ["We must to write a text.", "Nach „must“ kommt kein „to“: We must write …"], ["We has to write a text.", "Bei „we“ heißt es „have to“, nicht „has to“."]] },
+    { q: "Okay. Who writes and who draws the picture?", o: [["I can write, and you can draw."], ["I can writing, and you can drawing.", "Nach „can“ kommt die Grundform: write, draw."], ["Me write, you draw.", "Ganze Sätze klingen besser: I can write, and you can draw."]] },
+    { q: "Good idea! I think we should start with the park.", o: [["I agree. The park is really nice."], ["I am agree.", "Typischer Fehler! Auf Englisch ohne „am“: I agree."], ["I don't agree, the park is nice.", "Widerspruch und Zustimmung passen nicht zusammen. Sag: I agree."]] },
+    { q: "How do you spell „beautiful“?", o: [["B-E-A-U-T-I-F-U-L."], ["B-U-T-I-F-U-L.", "Da fehlen Buchstaben: b-e-a-u-t-i-f-u-l."], ["B-E-A-U-T-I-F-U-L-L.", "Nur ein l am Ende: beautiful."]] },
+    { q: "Great! Are we finished? Let's show it to Mrs Taylor.", o: [["Yes, let's go! We did a great job."], ["Yes, let's go! We do a great job yesterday.", "Vergangenheit: We did a great job."], ["Yes, we are finish.", "Es heißt „we are finished“ oder „we have finished“."]] } ] },
+  { t: 'Talking about school', d: 'Unterricht: Fächer, Stundenplan, Hausaufgaben', npc: 'Emily', steps: [
+    { q: "What's your favourite subject at school?", o: [["My favourite subject is English."], ["My favourite subject are English.", "„subject“ ist Einzahl, also „is“."], ["My favourite subject is Mrs Taylor.", "Mrs Taylor ist eine Lehrerin, kein Fach 😄"]] },
+    { q: "Really? Why do you like it?", o: [["Because the lessons are fun and I like speaking."], ["Because the lessons is fun.", "„lessons“ ist Mehrzahl, also „are“."], ["Because I like speak.", "Nach „like“ meist die -ing-Form: I like speaking."]] },
+    { q: "How many lessons do you have on Mondays?", o: [["I have six lessons on Mondays."], ["I have six lessons at Mondays.", "Bei Wochentagen steht „on“: on Mondays."], ["I am six lessons on Mondays.", "Es heißt „I have“, nicht „I am“."]] },
+    { q: "Do you get a lot of homework?", o: [["Yes, I do. Sometimes it takes an hour."], ["Yes, I get. Sometimes it takes an hour.", "Kurzantwort mit „do“: Yes, I do."], ["Yes, I make a lot of homeworks.", "„homework“ hat keine Mehrzahl, und man sagt „do homework“."]] },
+    { q: "What do you do in the breaks?", o: [["I talk to my friends and sometimes we play handball."], ["I talk with my friends and sometimes we are play handball.", "Ohne „are“: we play handball."], ["I am talking to my friends every break.", "Für Gewohnheiten das simple present: I talk to my friends."]] },
+    { q: "Which subject don't you like?", o: [["I don't like Maths very much. It's difficult."], ["I don't like Maths very much. It's difficulty.", "Das Adjektiv heißt „difficult“."], ["I doesn't like Maths.", "Bei „I“ heißt es „don't“."]] } ] },
   { t: 'Shopping for clothes', d: 'Im Kleidergeschäft', npc: 'Shop assistant', steps: [
     { q: "Hello! Can I help you?", o: [["Yes, please. I'm looking for a T-shirt."], ["Yes, I look for T-shirt.", "Gerade jetzt: I'm looking for a T-shirt (mit „a“)."], ["No, I am helping you.", "Die Verkäuferin will dir helfen, nicht umgekehrt."]] },
     { q: "What size are you?", o: [["I'm a small, I think."], ["I'm twelve years.", "Gefragt ist die Größe (size), nicht das Alter."], ["My size is blue.", "Blau ist eine Farbe, keine Größe."]] },
@@ -189,7 +210,7 @@ const CHATS = {
 };
 
 // Szenenbilder für Rollenspiele und Geschichten
-const SCENE = { 'In a café in London': 'cafe', 'Asking the way': 'town', 'Meeting Emily': 'school', 'Shopping for clothes': 'shop', 'At the train station': 'station' };
+const SCENE = { 'In a café in London': 'cafe', 'Asking the way': 'town', 'Meeting Emily': 'school', 'In the English lesson': 'classroom', 'Group work': 'classroom', 'Talking about school': 'classroom', 'Shopping for clothes': 'shop', 'At the train station': 'station' };
 MROLE.forEach(r => r.img = SCENE[r.t]);
 MSTORY[0].img = 'town'; MSTORY[1].img = 'pet'; MSTORY[2].img = 'castle'; MSTORY[3].img = 'beach';
 CHATS.marla[3].img = 'cafe';
@@ -294,6 +315,52 @@ const JQUIZ = [
   ['Was heißt „Goal!“ beim Fußball?', 'Tor!', 'Ball!', 'Foul!', 'Pause!']
 ];
 const MQUIZ = [
+  { n: 'School & Lessons', qs: [
+    ["What do you call the plan of your lessons for the week?", "timetable", "calendar", "menu", "map"],
+    ["The work you do at home for school is …", "homework", "housework", "schoolwork home", "workhome"],
+    ["Your teacher says: „Work in pairs.“ You work …", "with a partner", "alone", "with the whole class", "at home"],
+    ["You don't understand a word. What do you ask?", "What does this word mean?", "What is this word mean?", "Where is the word?", "Can I have the word?"],
+    ["You want to go to the toilet. What do you ask?", "May I go to the toilet, please?", "I go to the toilet now.", "Where is my toilet?", "Can you toilet me?"],
+    ["Your teacher speaks too fast. You say: „Can you speak more ___, please?“", "slowly", "slow", "slower", "quick"],
+    ["Which subject is about numbers?", "Maths", "History", "Art", "Music"],
+    ["In which subject do you learn about the past?", "History", "Biology", "Maths", "PE"],
+    ["What is „PE“ at school?", "Sport", "Physik", "Englisch", "Erdkunde"],
+    ["Which subject is about plants and animals?", "Biology", "Geography", "Maths", "Religion"],
+    ["What is a „break“ at school?", "die Pause", "der Bruch", "die Bremse", "der Test"],
+    ["You forgot your book. What do you say to your partner?", "Can I share your book, please?", "Give me your book.", "My book is forgetting.", "I have your book."],
+    ["What is a „board“ in the classroom?", "die Tafel", "das Brett vorm Kopf", "der Tisch", "das Fenster"],
+    ["Your teacher says: „Hand in your tests.“ You …", "give your test to the teacher", "write the test again", "take your test home", "put your hand up"],
+    ["„Put your hand up“ means you …", "raise your hand", "stand up", "go outside", "clap"],
+    ["What do you say when you have finished?", "I'm finished. What can I do next?", "I'm finish now go.", "Finished is me.", "I have finish."]
+  ] },
+  { n: 'Time & Numbers', qs: [
+    ["„Quarter past seven“ is …", "7:15", "6:45", "7:45", "7:30"],
+    ["„Half past three“ is …", "3:30", "2:30", "3:15", "3:50"],
+    ["„Quarter to nine“ is …", "8:45", "9:15", "9:45", "8:15"],
+    ["How do you say 13?", "thirteen", "thirty", "three-ten", "threeteen"],
+    ["How do you say 50?", "fifty", "fifteen", "fivety", "five-ten"],
+    ["How many days are there in a week?", "seven", "five", "ten", "twelve"],
+    ["Which day comes after Wednesday?", "Thursday", "Tuesday", "Friday", "Monday"],
+    ["What is the first month of the year?", "January", "June", "December", "March"],
+    ["Your birthday is on 3rd May. You say: „My birthday is on the ___ of May.“", "third", "three", "thirty", "thirdth"],
+    ["Twelve plus eight is …", "twenty", "eighteen", "twelve-eight", "thirty"],
+    ["„I get up at seven o'clock.“ When does she get up?", "at 7:00", "at 11:00", "at 7:30", "at 17:00"],
+    ["How many minutes are in an hour?", "sixty", "sixteen", "a hundred", "thirty"]
+  ] },
+  { n: 'Which answer fits?', qs: [
+    ["„How are you?“", "I'm fine, thanks. And you?", "I'm twelve.", "I'm from Germany.", "It's Monday."],
+    ["„Where are you from?“", "I'm from Germany.", "I'm fine.", "I'm at home.", "From the school is me."],
+    ["„Thank you very much!“", "You're welcome.", "Yes, please.", "Me too.", "I'm sorry."],
+    ["„Would you like some cake?“", "Yes, please!", "Yes, I would like.", "Yes, you are.", "No, I am cake."],
+    ["„Can you help me?“", "Sure, what's the problem?", "Yes, I help.", "No, I'm a help.", "Help is good."],
+    ["„What's the weather like?“", "It's sunny and warm.", "I like weather.", "It's Tuesday.", "Weather is a word."],
+    ["„Sorry, I'm late!“", "That's okay. Come in.", "You're welcome.", "Me too!", "Yes, please."],
+    ["„Have a nice weekend!“", "Thanks, you too!", "No, thank you.", "I'm sorry.", "Yes, I have."],
+    ["„What time is it?“", "It's half past four.", "It's Tuesday.", "It's sunny.", "It's my watch."],
+    ["„How old are you?“", "I'm twelve.", "I'm fine.", "I'm from Hamburg.", "I'm old."],
+    ["„Do you like pizza?“", "Yes, I do!", "Yes, I like.", "Yes, I am.", "Yes, it does."],
+    ["„Can I borrow your pen?“", "Of course. Here you are.", "Yes, you borrow.", "No, I am a pen.", "Here are you."]
+  ] },
   { n: 'Grammar', qs: [
     ['She ___ to school every day.', 'goes', 'go', 'going', 'gone'],
     ['Yesterday we ___ handball.', 'played', 'play', 'plays', 'playing'],
@@ -308,7 +375,21 @@ const MQUIZ = [
     ['Where ___ you yesterday?', 'were', 'was', 'are', 'did'],
     ['This is ___ bag. It belongs to Tom.', "Tom's", 'Toms', 'Tom', 'of Tom'],
     ['I ___ my grandma last weekend.', 'visited', 'visit', 'visits', 'am visiting'],
-    ['We ___ go to bed late. It\'s a school day!', "mustn't", "don't must", 'not must', "mustn't to"]
+    ['We ___ go to bed late. It\'s a school day!', "mustn't", "don't must", 'not must', "mustn't to"],
+    ["He ___ his homework every afternoon.", "does", "do", "make", "makes"],
+    ["___ your sister like horses?", "Does", "Do", "Is", "Has"],
+    ["I ___ TV when the phone rang.", "was watching", "watched", "am watching", "watch"],
+    ["We didn't ___ to the party.", "go", "went", "goes", "going"],
+    ["Can you ___ me, please?", "help", "helping", "helps", "to help"],
+    ["There isn't ___ milk in the fridge.", "any", "some", "a", "many"],
+    ["How ___ apples do you want?", "many", "much", "more", "lot"],
+    ["How ___ is this T-shirt?", "much", "many", "lot", "price"],
+    ["My bike is ___ than yours.", "faster", "more fast", "fastest", "fast"],
+    ["Football is ___ than tennis for me.", "more exciting", "excitinger", "most exciting", "exciting more"],
+    ["Look at those clouds! It ___ rain.", "is going to", "goes to", "will to", "is go"],
+    ["She ___ got two brothers.", "has", "have", "is", "does"],
+    ["I ___ never been to London.", "have", "has", "am", "did"],
+    ["Did you ___ your friend yesterday?", "see", "saw", "seen", "seeing"]
   ] },
   { n: 'UK & London', qs: [
     ['What is the capital of the United Kingdom?', 'London', 'Manchester', 'Dublin', 'Liverpool'],
@@ -320,7 +401,15 @@ const MQUIZ = [
     ['On which side of the road do people drive in the UK?', 'on the left', 'on the right', 'in the middle', 'on the pavement'],
     ['Who lives in Buckingham Palace?', 'the King', 'the Prime Minister', 'Harry Potter', 'the Mayor'],
     ['Which country is NOT part of the UK?', 'France', 'Scotland', 'Wales', 'England'],
-    ['Fish and chips is a typical British …', 'meal', 'drink', 'dance', 'song']
+    ['Fish and chips is a typical British …', 'meal', 'drink', 'dance', 'song'],
+    ["What is the capital of Scotland?", "Edinburgh", "Glasgow", "London", "Cardiff"],
+    ["The flag of the UK is called the …", "Union Jack", "Stars and Stripes", "Red Cross", "Big Flag"],
+    ["Which famous wheel can you ride in London?", "the London Eye", "the London Ring", "the Big Wheel Ben", "the Thames Circle"],
+    ["Which famous bridge in London can open in the middle?", "Tower Bridge", "London Bridge", "Golden Gate Bridge", "Brooklyn Bridge"],
+    ["What is the capital of Wales?", "Cardiff", "Edinburgh", "Belfast", "Bristol"],
+    ["Which famous wizard went to school in Scotland in the books?", "Harry Potter", "Gandalf", "Merlin", "Robin Hood"],
+    ["What do British people often say when they meet: „Lovely ___, isn't it?“", "weather", "water", "wetter", "winter"],
+    ["What do British pupils often have to wear at school?", "a school uniform", "a costume", "a tracksuit", "pyjamas"]
   ] },
   { n: 'Sports & Hobbies', qs: [
     ['How many players of one team are on the court in handball?', 'seven', 'five', 'eleven', 'six'],
@@ -331,7 +420,15 @@ const MQUIZ = [
     ['If the score is 2:2, the match is a …', 'draw', 'win', 'loss', 'goal'],
     ['At a dance show, the dancers perform on a …', 'stage', 'pitch', 'court', 'pool'],
     ['A team trains with its …', 'coach', 'cook', 'teacher', 'driver'],
-    ['Before a match you should …', 'warm up', 'go to bed', 'eat a lot', 'look away']
+    ['Before a match you should …', 'warm up', 'go to bed', 'eat a lot', 'look away'],
+    ["In handball you throw the ball with your …", "hands", "feet", "head", "knees"],
+    ["The place where you play football is called a …", "pitch", "pool", "track", "stage"],
+    ["The place where you play handball is called a …", "court", "pitch", "lake", "ring"],
+    ["What is the English word for „Trainer“ in a team?", "coach", "trainer shoe", "teacher", "boss"],
+    ["„We won the match 25:20.“ That means we …", "were better", "lost", "played a draw", "didn't play"],
+    ["Which hobby is NOT a sport?", "reading", "swimming", "running", "dancing"],
+    ["What do fans do in the stadium?", "cheer", "sleep", "cook", "swim"],
+    ["I'm good ___ handball.", "at", "in", "on", "for"]
   ] },
   { n: 'Food & Drink', qs: [
     ['What are „Pommes“ called in British English?', 'chips', 'crisps', 'cookies', 'pancakes'],
@@ -341,7 +438,15 @@ const MQUIZ = [
     ['How do you order politely in a café?', "I'd like a hot chocolate, please.", 'Give me hot chocolate.', 'Hot chocolate now!', 'I want hot chocolate, you.'],
     ['You want to pay in a restaurant. You say: „Can I have the ___, please?“', 'bill', 'money', 'menu', 'table'],
     ['A typical English breakfast has …', 'eggs and bacon', 'sushi', 'pizza', 'ice cream'],
-    ['What do many British people drink in the afternoon?', 'tea', 'cola', 'milkshakes', 'hot water']
+    ['What do many British people drink in the afternoon?', 'tea', 'cola', 'milkshakes', 'hot water'],
+    ["What do you call a „Brötchen“ in English?", "roll", "bread cake", "bun-bun", "biscuit"],
+    ["What is a „biscuit“ in German?", "Keks", "Brötchen", "Kuchen", "Brezel"],
+    ["Which one is a fruit?", "strawberry", "potato", "onion", "cucumber"],
+    ["„Could I have some more water, please?“ – „___.“", "Of course. Here you are.", "No, thank you.", "I'm thirsty.", "Water is wet."],
+    ["Which meal do you eat in the evening?", "dinner", "breakfast", "brunch", "snack time"],
+    ["„I'm thirsty.“ What do you need?", "something to drink", "something to read", "a jacket", "a nap"],
+    ["Sugar tastes …", "sweet", "salty", "sour", "bitter"],
+    ["Lemons taste …", "sour", "sweet", "salty", "spicy"]
   ] },
   { n: 'Animals & Nature', qs: [
     ['Which animal is the fastest on land?', 'cheetah', 'elephant', 'turtle', 'cow'],
@@ -352,7 +457,15 @@ const MQUIZ = [
     ['Which season comes after summer?', 'autumn', 'winter', 'spring', 'June'],
     ['When it is very cold, water turns into …', 'ice', 'steam', 'sand', 'fire'],
     ['Which month is the shortest?', 'February', 'January', 'March', 'August'],
-    ['Bees make …', 'honey', 'milk', 'jam', 'butter']
+    ['Bees make …', 'honey', 'milk', 'jam', 'butter'],
+    ["A baby sheep is a …", "lamb", "calf", "puppy", "foal"],
+    ["Which animal lives in the sea?", "dolphin", "squirrel", "camel", "parrot"],
+    ["Which animal has a very long neck?", "giraffe", "zebra", "lion", "hippo"],
+    ["What colour are most leaves in summer?", "green", "red", "brown", "blue"],
+    ["Which month comes after April?", "May", "March", "June", "August"],
+    ["When does it often snow?", "in winter", "in summer", "in July", "in spring"],
+    ["Birds build …", "nests", "houses", "caves", "webs"],
+    ["Spiders make …", "webs", "nests", "honey", "holes"]
   ] },
   { n: 'Opposites', qs: [
     ['The opposite of „big“ is …', 'small', 'tall', 'long', 'fat'],
@@ -363,6 +476,14 @@ const MQUIZ = [
     ['The opposite of „easy“ is …', 'difficult', 'simple', 'light', 'quick'],
     ['The opposite of „remember“ is …', 'forget', 'remind', 'learn', 'think'],
     ['The opposite of „loud“ is …', 'quiet', 'slow', 'bright', 'short'],
-    ['The opposite of „win“ is …', 'lose', 'miss', 'play', 'score']
+    ['The opposite of „win“ is …', 'lose', 'miss', 'play', 'score'],
+    ["The opposite of „old“ (a car) is …", "new", "young", "small", "nice"],
+    ["The opposite of „old“ (a person) is …", "young", "new", "little", "fresh"],
+    ["The opposite of „open“ is …", "closed", "empty", "off", "down"],
+    ["The opposite of „buy“ is …", "sell", "pay", "spend", "shop"],
+    ["The opposite of „question“ is …", "answer", "problem", "sentence", "word"],
+    ["The opposite of „inside“ is …", "outside", "upside", "beside", "downside"],
+    ["The opposite of „heavy“ is …", "light", "thin", "soft", "weak"],
+    ["The opposite of „noisy“ is …", "quiet", "slow", "dark", "empty"]
   ] }
 ];
