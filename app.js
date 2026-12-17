@@ -10,6 +10,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 /* ---------- Symbole ---------- */
 const I = {
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  duel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg>',
   star: '<svg viewBox="0 0 24 24"><path fill="#FFC83D" stroke="#E0A100" stroke-width="1.2" d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg>',
   starOff: '<svg viewBox="0 0 24 24"><path fill="none" stroke="#c5cad6" stroke-width="1.6" d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"/></svg>',
   speak: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>',
@@ -328,17 +329,69 @@ function coach(en, de) {
 }
 function dots(n, i, res) { return `<div class="dots">${Array.from({ length: n }, (_, k) => `<i class="${res[k] === true ? 'ok' : res[k] === false ? 'no' : k === i ? 'now' : ''}"></i>`).join('')}</div>`; }
 
-function finish(title, got, max, again) {
+function finish(title, got, max, again, g) {
   win(); confetti();
+  if (g) g.end();
   const n = max ? Math.max(1, Math.round(3 * got / max)) : 3;
-  app.innerHTML = bar(title) + `<main class="wrap done"><img src="${n >= 2 ? K().cheer : K().img}" alt="${K().pet} freut sich"><h2>${n === 3 ? 'Super gemacht!' : n === 2 ? 'Gut gemacht!' : 'Weiter so!'}</h2>
+  const head = g && g.head ? g.head : g && g.dead() ? 'Keine Herzen mehr!' : n === 3 ? 'Super gemacht!' : n === 2 ? 'Gut gemacht!' : 'Weiter so!';
+  app.innerHTML = bar(title) + `<main class="wrap done"><img src="${n >= 2 ? K().cheer : K().img}" alt="${K().pet} freut sich"><h2>${esc(head)}</h2>
     <div class="starsrow">${[0, 1, 2].map(i => i < n ? I.star : I.starOff).join('')}</div>
+    ${g ? `<p class="bigscore"><b>${g.score}</b> Punkte</p>${g.record ? '<div class="newrec">Neuer Rekord!</div>' : `<p class="mut" style="margin:0">Rekord: ${S().best[g.key] || 0}</p>`}` : ''}
     <p class="lead">${max ? `${got} von ${max} richtig.` : ''} Du hast <b>${S().wallet}</b> Sterne zum Spielen.</p>
     <div class="row" style="justify-content:center"><button class="btn" id="again">${I.redo} Nochmal</button><button class="btn ghost" id="home">Zur Übersicht</button></div></main>`;
   bindBar();
   $('#again').onclick = () => go(again);
   $('#home').onclick = () => go(hub);
-  say(n === 3 ? 'Fantastic! Well done!' : n === 2 ? 'Well done!' : 'Good job! Keep going!');
+  say(g && g.record ? 'New record! Fantastic!' : n === 3 ? 'Fantastic! Well done!' : n === 2 ? 'Well done!' : 'Good job! Keep going!');
+}
+
+/* ---------- Spielgefühl: Herzen, Punkte, Combo, Rekord ---------- */
+const hud = lives => `<div class="hud">${lives ? '<span class="hearts" id="hh" aria-label="Herzen"></span>' : ''}<span class="hsc"><b id="hs">0</b> Punkte</span><span class="hcb" id="hc"></span><span class="hbest">Rekord <b id="hb">0</b></span></div>`;
+function arcade(key, lives = 0) {
+  const g = { key, score: 0, combo: 0, lives, max: lives, ok: 0, best: S().best[key] || 0, record: false, head: '' };
+  g.mult = () => g.combo >= 8 ? 3 : g.combo >= 3 ? 2 : 1;
+  g.dead = () => g.max > 0 && g.lives <= 0;
+  g.draw = () => {
+    const h = $('#hh');
+    if (h) {
+      if (h.children.length !== g.max) h.innerHTML = Array.from({ length: g.max }, () => '<i>\u2665</i>').join('');
+      [...h.children].forEach((x, k) => x.classList.toggle('off', k >= g.lives));
+    }
+    const s = $('#hs'); if (s) s.textContent = g.score;
+    const c = $('#hc'); if (c) { c.textContent = g.mult() > 1 ? `Combo x${g.mult()}` : ''; c.classList.toggle('hot', g.mult() > 1); }
+    const b = $('#hb'); if (b) b.textContent = Math.max(g.best, g.score);
+  };
+  g.hit = (el, base = 10) => {
+    g.combo++; g.ok++;
+    const p = base * g.mult(); g.score += p;
+    floatAt(el, '+' + p); bumpEl($('#hs'));
+    if (g.combo === 3 || g.combo === 8) { setTimeout(() => floatAt(el, g.combo >= 8 ? 'Combo x3!' : 'Combo x2!', 'xl'), 250); tone([784, 988, 1319], .07); }
+    g.draw(); return p;
+  };
+  g.miss = () => {
+    g.combo = 0;
+    if (g.max) g.lives = Math.max(0, g.lives - 1);
+    shakeEl($('main')); g.draw();
+    return g.dead();
+  };
+  g.bonus = (el, p, txt) => { if (p <= 0) return; g.score += p; setTimeout(() => floatAt(el, txt || '+' + p, 'xl'), 300); g.draw(); };
+  g.end = () => { const b = S().best; g.record = g.score > 0 && g.score > (b[key] || 0); if (g.record) { b[key] = g.score; save(); } };
+  return g;
+}
+function floatAt(el, txt, cls = '') {
+  if (!el || !el.isConnected) return;
+  const r = el.getBoundingClientRect(), f = document.createElement('div');
+  f.className = 'floatp ' + cls; f.textContent = txt;
+  f.style.left = Math.max(60, Math.min(innerWidth - 60, r.left + r.width / 2)) + 'px';
+  f.style.top = Math.max(40, Math.min(innerHeight - 40, r.top + r.height / 2)) + 'px';
+  document.body.appendChild(f); setTimeout(() => f.remove(), 1200);
+}
+function bumpEl(el) { if (!el) return; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+function shakeEl(el) { if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return; el.classList.remove('shk'); void el.offsetWidth; el.classList.add('shk'); }
+function countdown(sec, onTick, onEnd) { // Zeitleiste; gibt Stopp-Funktion zurück
+  let left = sec; const iv = setInterval(() => { left--; onTick(left); if (left <= 0) { clearInterval(iv); onEnd && onEnd(); } }, 1000);
+  const stop = () => { clearInterval(iv); return left; };
+  loopStop = stop; return stop;
 }
 
 /* ---------- Startseite ---------- */
@@ -360,20 +413,22 @@ const GAMES = {
   jonah: [
     { id: 'bubbles', ic: 'bubble', t: 'Blasen-Platzen', d: 'Hören und richtige Blase antippen', need: 0, cost: 2 },
     { id: 'memory', ic: 'cards', t: 'Memory', d: 'Bild und Wort finden', need: 10, cost: 2 },
-    { id: 'penalty', ic: 'ball', t: 'Elfmeter', d: 'Hör zu und schieß ins richtige Eck', need: 25, cost: 3 },
+    { id: 'duel', ic: 'duel', t: 'Quizduell', d: 'Quiz gegen Flitz oder zu zweit', need: 18, cost: 2 },
+    { id: 'penalty', ic: 'ball', t: 'Elfmeter', d: 'Elfmeterschießen gegen ein anderes Team', need: 25, cost: 3 },
     { id: 'fun', ic: 'run', t: 'Flitz rennt!', d: 'Springen und Sterne fangen', need: 40, cost: 5 }],
   marla: [
     { id: 'rush', ic: 'bolt', t: 'Word Rush', d: '60 Sekunden Vokabel-Jagd', need: 0, cost: 2 },
     { id: 'memory', ic: 'cards', t: 'Memory', d: 'Englisch und Deutsch finden', need: 10, cost: 2 },
+    { id: 'duel', ic: 'duel', t: 'Quizduell', d: 'Quiz gegen Paula oder zu zweit', need: 15, cost: 2 },
     { id: 'build', ic: 'blocks', t: 'Sentence Builder', d: 'Sätze zusammenbauen', need: 20, cost: 2 },
     { id: 'scramble', ic: 'abc', t: 'Buchstabensalat', d: 'Wörter richtig schreiben', need: 35, cost: 3 },
-    { id: 'seven', ic: 'ball', t: 'Siebenmeter', d: 'Wirf ins Eck mit dem richtigen Wort', need: 55, cost: 3 },
+    { id: 'seven', ic: 'ball', t: 'Siebenmeter', d: 'Siebenmeterwerfen gegen ein anderes Team', need: 55, cost: 3 },
     { id: 'fun', ic: 'wing', t: 'Paula fliegt!', d: 'Fliegen und Sterne fangen', need: 75, cost: 5 }]
 };
 let note = '';
 function play(id) {
   const g = GAMES[kid].find(x => x.id === id), s = S();
-  const fn = { bubbles, memory, penalty: () => shootout('football'), fun, rush, build, scramble, seven: () => shootout('handball') }[id];
+  const fn = { bubbles, memory, duel, penalty: () => shootout('football'), fun, rush, build, scramble, seven: () => shootout('handball') }[id];
   if (s.total < g.need) { note = `${g.t} wird ab ${g.need} gesammelten Sternen freigeschaltet. Noch ${g.need - s.total} Sterne!`; return go(hub); }
   if (s.wallet < g.cost) { note = `Für ${g.t} brauchst du ${g.cost} Sterne. Dir fehlen noch ${g.cost - s.wallet}. Üben bringt Sterne!`; return go(hub); }
   s.wallet -= g.cost; save();
@@ -739,88 +794,117 @@ function warm() {
 
 /* ---------- Spiel: Blasen-Platzen (Jonah) ---------- */
 function bubbles() {
-  let n = 0, got = 0, tg = null; const total = 8;
-  app.innerHTML = bar('Blasen-Platzen') + `<main class="wrap">${coach('Pop the right bubble!', 'Hör zu und tippe auf die richtige Blase.')}
-    <button class="big" id="play">${I.speak} Nochmal hören</button><div class="pond" id="pond"></div><p class="center lead" id="cnt">0 von ${total}</p></main>`;
-  bindBar();
+  const g = arcade('bubbles', 3);
+  let tg = null, lvl = 1, cnt = 0, wrongs = 0, alive = true;
+  app.innerHTML = bar('Blasen-Platzen') + `<main class="wrap">${hud(3)}
+    <div class="row" style="justify-content:space-between;align-items:center;margin:0 0 10px"><span class="lvl" id="lv">Level 1</span><button class="btn" id="play">${I.speak} Nochmal hören</button></div>
+    <div class="pond" id="pond"></div><p class="center small mut">Tippe die Blase, die du hörst. Lass sie nicht wegfliegen!</p></main>`;
+  bindBar(); g.draw();
   const pond = $('#pond');
   $('#play').onclick = () => tg && say(tg.en);
-  let alive = true; loopStop = () => { alive = false; };
-  function round(keep) {
+  loopStop = () => { alive = false; };
+  function lose() {
+    wrongs++;
+    if (!g.miss()) return false;
+    alive = false;
+    pond.querySelectorAll('.bub').forEach(b => b.getAnimations().forEach(a => a.pause()));
+    floatAt(pond, 'Game over!', 'xl neg');
+    setTimeout(() => screen === 'bubbles' && finish('Blasen-Platzen', g.ok, g.ok + wrongs, () => play('bubbles'), g), 1300);
+    return true;
+  }
+  function round() {
     if (!alive) return;
     pond.innerHTML = '';
-    if (!keep) tg = pickN(JALL, 1)[0];
-    const items = shuffle([tg, ...pickN(JALL.filter(x => x.en !== tg.en), 4)]);
+    const target = tg = pickN(JALL, 1)[0];
+    const nb = Math.min(7, 4 + lvl), dur = Math.max(3300, 8200 - lvl * 900);
+    const items = shuffle([target, ...pickN(JALL.filter(x => x.en !== target.en), nb - 1)]);
     const W = pond.clientWidth, H = pond.clientHeight, slot = W / items.length;
-    say(tg.en);
-    let left = items.length, solved = false;
+    say(target.en);
+    let solved = false;
     items.forEach((it, k) => {
-      const b = document.createElement('button'); b.className = 'bub'; b.innerHTML = pic(it);
-      const sz = Math.min(110, slot * 1.15); b.style.width = b.style.height = sz + 'px';
+      const b = document.createElement('button'); b.className = 'bub'; b.innerHTML = pic(it); b.setAttribute('aria-label', 'Blase');
+      const sz = Math.min(110, slot * 1.2); b.style.width = b.style.height = sz + 'px';
       b.style.left = Math.max(0, Math.min(W - sz, k * slot + (slot - sz) / 2 + (Math.random() - .5) * 10)) + 'px';
       pond.appendChild(b);
-      const an = b.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-(H + sz + 140)}px)` }], { duration: 7000 + Math.random() * 3000, delay: Math.random() * 1500, easing: 'linear', fill: 'forwards' });
-      an.onfinish = () => { b.remove(); if (--left === 0 && !solved && alive) round(true); };
+      const an = b.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-(H + sz + 140)}px)` }], { duration: dur + Math.random() * 1500, delay: Math.random() * 1200, easing: 'linear', fill: 'forwards' });
+      an.onfinish = () => {
+        b.remove();
+        if (it === target && !solved && alive) { solved = true; bad(); floatAt(pond, 'Weggeflogen!', 'neg'); if (!lose()) setTimeout(round, 800); }
+      };
       b.onclick = async () => {
-        if (solved) return;
-        if (it.en === tg.en) {
-          solved = true; good(); an.pause(); b.classList.add('pop'); got++; n++;
-          $('#cnt').textContent = `${n} von ${total}`;
-          await say(tg.en + '!'); await wait(300);
-          n < total ? round() : finish('Blasen-Platzen', got, total, () => play('bubbles'));
-        } else { bad(); b.animate([{ transform: getComputedStyle(b).transform }, { transform: getComputedStyle(b).transform + ' scale(.85)' }, { transform: getComputedStyle(b).transform }], 300); say(it.en); }
+        if (solved || !alive) return;
+        if (it === target) {
+          solved = true; good(); an.pause(); b.classList.add('pop'); g.hit(b, 10 * lvl); cnt++;
+          await say(target.en + '!');
+          if (cnt % 5 === 0 && alive) { lvl++; $('#lv').textContent = 'Level ' + lvl; bumpEl($('#lv')); floatAt(pond, 'Level ' + lvl + '!', 'xl'); win(); await wait(700); }
+          round();
+        } else {
+          bad(); b.classList.remove('wrongb'); void b.offsetWidth; b.classList.add('wrongb'); say(it.en); lose();
+        }
       };
     });
   }
-  setTimeout(() => round(), 200);
+  setTimeout(round, 300);
 }
 
 /* ---------- Spiel: Memory ---------- */
 function memory() {
-  const J = kid === 'jonah';
+  const J = kid === 'jonah', g = arcade('memory');
   const src = J ? pickN(JALL, 6) : pickN(MVOC, 6);
   const cards = shuffle(src.flatMap((it, k) => J ? [{ k, html: pic(it), en: it.en }, { k, html: esc(it.en), en: it.en }] : [{ k, html: esc(it.en), en: it.en }, { k, html: esc(it.de) }]));
-  let open = [], pairs = 0, moves = 0, lock = false;
-  app.innerHTML = bar('Memory') + `<main class="wrap">${coach('Find the pairs!', J ? 'Finde Bild und Wort, die zusammengehören.' : 'Finde Englisch und Deutsch, die zusammengehören.')}
-    <div class="mem">${cards.map((c, i) => `<button class="mc" data-i="${i}" aria-label="Karte">${I.q}</button>`).join('')}</div><p class="center lead" id="mv">Züge: 0</p></main>`;
-  bindBar();
+  let open = [], pairs = 0, moves = 0, lock = false, secs = 0;
+  app.innerHTML = bar('Memory') + `<main class="wrap">${hud(0)}
+    <div class="row" style="justify-content:space-between;margin:0 0 10px"><span class="lvl" id="tm">0 s</span><span class="lvl" id="mv">Züge: 0</span></div>
+    <div class="mem">${cards.map((c, i) => `<button class="mc" data-i="${i}" aria-label="Karte">${I.q}</button>`).join('')}</div>
+    <p class="center small mut">${J ? 'Finde Bild und Wort, die zusammengehören.' : 'Finde Englisch und Deutsch, die zusammengehören.'} Schnell sein gibt Bonuspunkte!</p></main>`;
+  bindBar(); g.draw();
+  const iv = setInterval(() => { secs++; const t = $('#tm'); if (t) t.textContent = secs + ' s'; }, 1000);
+  loopStop = () => clearInterval(iv);
   $$('.mc').forEach(b => b.onclick = async () => {
     const i = +b.dataset.i, c = cards[i];
     if (lock || b.classList.contains('open') || b.classList.contains('done')) return;
-    b.classList.add('open'); b.innerHTML = c.html;
+    b.classList.add('open', 'flip'); b.innerHTML = c.html; setTimeout(() => b.classList.remove('flip'), 300);
     if (c.en) say(c.en);
     open.push([b, c]);
     if (open.length < 2) return;
     moves++; $('#mv').textContent = 'Züge: ' + moves;
     const [[b1, c1], [b2, c2]] = open; open = [];
-    if (c1.k === c2.k) { b1.classList.add('done'); b2.classList.add('done'); good(); pairs++; if (pairs === src.length) { await wait(700); finish('Memory', src.length, src.length, () => play('memory')); } }
-    else { lock = true; await wait(1100); [b1, b2].forEach(x => { x.classList.remove('open'); x.innerHTML = I.q; }); lock = false; }
+    if (c1.k === c2.k) {
+      b1.classList.add('done'); b2.classList.add('done'); good(); pairs++; g.hit(b2, 20);
+      if (pairs === src.length) {
+        clearInterval(iv); loopStop = null;
+        g.bonus($('#tm'), Math.max(0, 90 - secs) * 2, `Zeitbonus +${Math.max(0, 90 - secs) * 2}`);
+        await wait(1100); finish('Memory', src.length, moves, () => play('memory'), g);
+      }
+    } else { g.combo = 0; g.draw(); lock = true; await wait(1000); [b1, b2].forEach(x => { x.classList.remove('open'); x.innerHTML = I.q; }); lock = false; }
   });
 }
 
 /* ---------- Spiel: Word Rush (Marla) ---------- */
 function rush() {
-  let score = 0, combo = 0, left = 60, tg;
-  app.innerHTML = bar('Word Rush') + `<main class="wrap"><div class="timer"><i id="tm" style="width:100%"></i></div>
-    <div class="row" style="justify-content:space-between;margin-top:8px;font-weight:800"><span id="sc">Punkte: 0</span><span id="cb"></span></div>
+  const g = arcade('rush'); let left = 60, tg, tries = 0, over = false;
+  app.innerHTML = bar('Word Rush') + `<main class="wrap">${hud(0)}<div class="timer" id="tbar"><i id="tm" style="width:100%"></i></div><p class="center small mut" id="tl" style="margin:4px 0 0">60 Sekunden</p>
     <div class="rushw" id="w"></div><div class="row" style="justify-content:center;margin-bottom:12px"><button class="ib" id="hw" aria-label="Anhören">${I.speak}</button></div>
-    <div class="opts" id="op"></div></main>`;
-  bindBar();
+    <div class="opts" id="op"></div><p class="center small mut">Jede 5er-Serie bringt 3 Sekunden extra!</p></main>`;
+  bindBar(); g.draw();
   $('#hw').onclick = () => say(tg.en);
-  const iv = setInterval(() => { left--; $('#tm').style.width = (left / 60 * 100) + '%'; if (left <= 0) end(); }, 1000);
-  loopStop = () => clearInterval(iv);
-  function end() { clearInterval(iv); loopStop = null; const b = S().best; if (score > (b.rush || 0)) { b.rush = score; save(); } finish('Word Rush', score, 0, () => play('rush')); $('.lead').insertAdjacentHTML('afterbegin', `<b>${score} Punkte</b> (Rekord: ${S().best.rush || 0}). `); }
+  const tick = l => { left = l; $('#tm').style.width = (left / 60 * 100) + '%'; $('#tl').textContent = left + ' Sekunden'; $('#tbar').classList.toggle('low', left <= 10); if (left <= 5 && left > 0) tone([500], .05); };
+  let stop = countdown(60, tick, end);
+  function end() { over = true; stop(); loopStop = null; finish('Word Rush', g.ok, tries, () => play('rush'), g); }
   function next() {
     tg = pickN(MVOC, 1)[0];
     const opts = shuffle([tg, ...pickN(MVOC.filter(v => v.en !== tg.en), 3)]);
-    $('#w').textContent = tg.en;
+    const w = $('#w'); w.textContent = tg.en; bumpEl(w);
     $('#op').innerHTML = opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o.de)}</button>`).join('');
+    let done = false;
     $$('#op .opt').forEach(b => b.onclick = () => {
-      if (left <= 0) return;
-      if (opts[+b.dataset.k].en === tg.en) { combo++; score += combo >= 3 ? 2 : 1; good(); fixWrong(tg.en); }
-      else { combo = 0; bad(); addWrong(tg.en); b.classList.add('no'); $$('#op .opt').find(x => opts[+x.dataset.k].en === tg.en).classList.add('ok'); }
-      $('#sc').textContent = 'Punkte: ' + score; $('#cb').textContent = combo >= 3 ? `Combo x2 (${combo})` : '';
-      setTimeout(() => left > 0 && next(), opts[+b.dataset.k].en === tg.en ? 250 : 900);
+      if (over || done) return; done = true; tries++;
+      const ok = opts[+b.dataset.k].en === tg.en;
+      if (ok) {
+        good(); fixWrong(tg.en); b.classList.add('ok'); g.hit(b, 10);
+        if (g.combo % 5 === 0) { const l = Math.min(60, left + 3); stop(); stop = countdown(l, tick, end); tick(l); floatAt($('#tbar'), '+3 Sekunden', 'xl'); }
+      } else { g.miss(); bad(); addWrong(tg.en); b.classList.add('no'); $$('#op .opt').find(x => opts[+x.dataset.k].en === tg.en).classList.add('ok'); }
+      setTimeout(() => !over && next(), ok ? 300 : 900);
     });
   }
   next();
@@ -828,32 +912,39 @@ function rush() {
 
 /* ---------- Spiel: Sentence Builder (Marla) ---------- */
 function build() {
-  const list = pickN(MBUILD, 6); let i = 0, got = 0;
+  const list = pickN(MBUILD, 8), g = arcade('build', 3); let i = 0;
   function round() {
     const [sent, de] = list[i];
     const words = sent.split(' ');
     const pool = shuffle(words.map((w, k) => ({ w, k })));
-    let ans = [], first = true;
-    app.innerHTML = bar('Sentence Builder') + `<main class="wrap">${dots(list.length, i, [])}${coach('Build the sentence!', de)}
+    let ans = [], tipUsed = false;
+    app.innerHTML = bar('Sentence Builder') + `<main class="wrap">${hud(3)}${dots(list.length, i, [])}${coach('Build the sentence!', de)}
+      <div class="timer" id="tbar"><i id="tm" style="width:100%"></i></div>
       <div class="slot" id="ans"></div><div class="chips" id="pool"></div>
       <div class="row" style="margin-top:16px"><button class="btn" id="chk">Prüfen</button><button class="btn ghost" id="tip">Tipp</button></div><div id="fb"></div></main>`;
-    bindBar();
+    bindBar(); g.draw();
+    const T = 40; let tl = T;
+    const stop = countdown(T, l => { tl = l; $('#tm').style.width = (l / T * 100) + '%'; $('#tbar').classList.toggle('low', l <= 8); });
     const draw = () => {
       $('#ans').innerHTML = ans.map((p, k) => `<button class="wchip" data-a="${k}">${esc(p.w)}</button>`).join('');
       $('#pool').innerHTML = pool.filter(p => !ans.includes(p)).map(p => `<button class="wchip" data-p="${pool.indexOf(p)}">${esc(p.w)}</button>`).join('');
       $$('[data-a]').forEach(b => b.onclick = () => { ans.splice(+b.dataset.a, 1); draw(); });
-      $$('[data-p]').forEach(b => b.onclick = () => { ans.push(pool[+b.dataset.p]); draw(); });
+      $$('[data-p]').forEach(b => b.onclick = () => { ans.push(pool[+b.dataset.p]); tone([600 + ans.length * 40], .04); draw(); });
     };
     draw();
-    $('#tip').onclick = () => { first = false; const nextW = words[ans.length]; $('#fb').innerHTML = `<p class="why" style="background:var(--soft)">Das nächste Wort ist: <b>${esc(nextW || '–')}</b></p>`; };
+    $('#tip').onclick = () => { tipUsed = true; const nextW = words[ans.length]; $('#fb').innerHTML = `<p class="why" style="background:var(--soft)">Das nächste Wort ist: <b>${esc(nextW || '–')}</b> (Tipp kostet den Zeitbonus)</p>`; };
     $('#chk').onclick = async () => {
       const s = ans.map(p => p.w).join(' ');
       if (s === sent) {
-        $('#ans').classList.add('ok'); good(); if (first) got++;
-        await say(sent); await wait(400); i++; i < list.length ? round() : finish('Sentence Builder', got, list.length, () => play('build'));
+        stop(); loopStop = null;
+        $('#ans').classList.add('ok'); good(); g.hit($('#ans'), 20);
+        if (!tipUsed) g.bonus($('#ans'), tl, `Zeitbonus +${tl}`);
+        await say(sent); await wait(500); i++; i < list.length ? round() : finish('Sentence Builder', g.ok, list.length, () => play('build'), g);
       } else {
-        first = false; bad(); const a = $('#ans'); a.classList.remove('no'); void a.offsetWidth; a.classList.add('no');
-        $('#fb').innerHTML = `<p class="why">${ans.length < words.length ? 'Es fehlen noch Wörter.' : 'Die Reihenfolge stimmt noch nicht ganz. Denk an: Subjekt – Verb – Objekt – Ort – Zeit.'}</p>`;
+        bad(); const a = $('#ans'); a.classList.remove('no'); void a.offsetWidth; a.classList.add('no');
+        if (ans.length < words.length) { $('#fb').innerHTML = '<p class="why">Es fehlen noch Wörter.</p>'; return; }
+        if (g.miss()) { stop(); loopStop = null; await wait(900); return finish('Sentence Builder', g.ok, list.length, () => play('build'), g); }
+        $('#fb').innerHTML = '<p class="why">Die Reihenfolge stimmt noch nicht ganz. Denk an: Subjekt – Verb – Objekt – Ort – Zeit. (Ein Herz weg!)</p>';
       }
     };
   }
@@ -998,18 +1089,26 @@ function jstory(st) {
   intro();
 }
 
-/* ---------- Spiel: Elfmeter (Jonah) und Siebenmeter (Marla) ---------- */
+/* ---------- Spiel: Elfmeter (Jonah) und Siebenmeter (Marla) – Duell gegen ein anderes Team ---------- */
 function shootout(sport) {
-  const J = sport === 'football', title = J ? 'Elfmeter' : 'Siebenmeter';
-  const shots = J ? 5 : 6, nT = J ? 3 : 4;
-  let n = 0, goals = 0, busy = false, tg, opts;
-  app.innerHTML = bar(title) + `<main class="wrap">${coach(J ? 'Listen and shoot!' : 'Throw into the right corner!', J ? 'Hör zu und schieß aufs richtige Bild.' : 'Wirf in die Ecke mit dem englischen Wort.')}
-    <div class="field ${sport}" id="field"><div class="goal" id="goal"></div><div class="keeper" id="kp"><i></i></div><div class="ball" id="ball"></div><div class="shout" id="sh"></div></div>
-    <div class="row" style="justify-content:space-between;margin-top:12px"><span class="lead" id="sc" style="margin:0">Tore: 0 von ${shots}</span><button class="btn" id="hw">${I.speak} ${J ? 'Nochmal hören' : 'Deutsch'}</button></div>
+  const J = sport === 'football', title = J ? 'Elfmeter' : 'Siebenmeter', key = J ? 'penalty' : 'seven';
+  const shots = 5, nT = J ? 3 : 4, g = arcade(key);
+  let n = 0, goals = 0, opp = 0, busy = false, alive = true, tg, opts;
+  const me = [], them = [];
+  loopStop = () => { alive = false; };
+  app.innerHTML = bar(title) + `<main class="wrap">${hud(0)}
+    <div class="sboard"><span>Du</span><span class="sdots" id="sme"></span><b id="res">0 : 0</b><span class="sdots" id="sop"></span><span>Gegner</span></div>
+    <div class="field ${sport}" id="field"><div class="gnet" id="goal"></div><div class="keeper" id="kp"><i></i></div><div class="ball" id="ball"></div><div class="shout" id="sh"></div></div>
+    <div class="row" style="justify-content:space-between;margin-top:12px"><span class="lead" id="sc" style="margin:0">${J ? 'Hör zu und schieß aufs richtige Bild!' : 'Wirf in die Ecke mit dem englischen Wort!'}</span><button class="btn" id="hw">${I.speak} Nochmal hören</button></div>
     ${J ? '' : '<p class="rushw" id="dw" style="color:var(--ink)"></p>'}</main>`;
-  bindBar();
+  bindBar(); g.draw();
   const goal = $('#goal'), ball = $('#ball'), kp = $('#kp'), sh = $('#sh');
-  $('#hw').onclick = () => J ? say(tg.en) : null;
+  const sdots = () => {
+    const d = (arr) => Array.from({ length: shots }, (_, k) => `<i class="${arr[k] === true ? 'ok' : arr[k] === false ? 'no' : ''}"></i>`).join('');
+    $('#sme').innerHTML = d(me); $('#sop').innerHTML = d(them); $('#res').textContent = `${goals} : ${opp}`;
+  };
+  sdots();
+  $('#hw').onclick = () => J && say(tg.en);
   if (!J) $('#hw').classList.add('hide');
   function setup() {
     busy = false; sh.textContent = ''; ball.style.transform = ''; kp.style.transform = '';
@@ -1030,44 +1129,202 @@ function shootout(sport) {
     ball.style.transform = `translate(${tx - bx}px,${ty - by}px) scale(.55)`;
     tone([400, 600], .08);
     await wait(550);
-    n++;
-    if (ok) { goals++; good(); sh.textContent = J ? 'GOAL!' : 'TOR!'; b.classList.add('hit'); fixWrong(tg.en); }
-    else { bad(); sh.textContent = J ? 'Saved!' : 'Gehalten!'; $$('.tgt')[opts.indexOf(tg)].classList.add('hit'); if (!J) addWrong(tg.en); }
-    $('#sc').textContent = `Tore: ${goals} von ${shots}`;
-    await say(ok ? (J ? 'Goal! ' : 'Goal! ') + tg.en + '!' : tg.en);
-    await wait(500);
-    n < shots ? setup() : finish(title, goals, shots, () => play(J ? 'penalty' : 'seven'));
+    n++; me.push(ok);
+    if (ok) { goals++; good(); sh.textContent = J ? 'GOAL!' : 'TOR!'; b.classList.add('hit'); fixWrong(tg.en); g.hit(b, 20); }
+    else { g.miss(); bad(); sh.textContent = J ? 'Saved!' : 'Gehalten!'; $$('.tgt')[opts.indexOf(tg)].classList.add('hit'); if (!J) addWrong(tg.en); }
+    sdots();
+    await say(ok ? 'Goal! ' + tg.en + '!' : tg.en);
+    await wait(400);
+    if (!alive) return;
+    // Der Gegner wirft/schießt
+    ball.style.transform = ''; kp.style.transform = '';
+    sh.textContent = 'Gegner ist dran …'; await wait(800);
+    const hit = Math.random() < .55; them.push(hit); if (hit) opp++;
+    sh.textContent = hit ? 'Gegner trifft!' : 'Gegner verschießt!'; tone(hit ? [300, 250] : [700, 900], .08); sdots();
+    await wait(1000);
+    if (!alive) return;
+    if (n < shots) return setup();
+    g.head = goals > opp ? 'Gewonnen!' : goals === opp ? 'Unentschieden!' : 'Knapp verloren!';
+    if (goals > opp) g.bonus($('#res'), 50, 'Sieg +50');
+    await wait(400);
+    finish(title, goals, shots, () => play(key), g);
   }
   setup();
 }
 
 /* ---------- Spiel: Buchstabensalat (Marla) ---------- */
 function scramble() {
-  const list = pickN(MVOC.filter(v => /^[a-z]{4,9}$/.test(v.en)), 6); let i = 0, got = 0;
+  const list = pickN(MVOC.filter(v => /^[a-z]{4,9}$/.test(v.en)), 8), g = arcade('scramble', 3); let i = 0;
   function round() {
     const w = list[i].en; let letters, tries = 0;
     do { letters = shuffle(w.split('').map((c, k) => ({ c, k }))); } while (letters.map(l => l.c).join('') === w && ++tries < 9);
-    let ans = [], first = true;
-    app.innerHTML = bar('Buchstabensalat') + `<main class="wrap">${dots(list.length, i, [])}${coach('Spell the word!', 'Wie schreibt man das auf Englisch?')}
+    let ans = [], heard = false;
+    app.innerHTML = bar('Buchstabensalat') + `<main class="wrap">${hud(3)}${dots(list.length, i, [])}
+      <div class="timer" id="tbar"><i id="tm" style="width:100%"></i></div>
       <div class="rushw" style="color:var(--ink)">${esc(list[i].de)}</div>
       <div class="slot" id="ans" style="justify-content:center"></div><div class="chips" id="pool" style="justify-content:center"></div>
       <div class="row" style="justify-content:center;margin-top:16px"><button class="btn ghost" id="del">Löschen</button><button class="btn ghost" id="hw">${I.speak} Anhören</button></div><div id="fb"></div></main>`;
-    bindBar();
-    $('#hw').onclick = () => { first = false; say(w); };
+    bindBar(); g.draw();
+    const T = 30; let tl = T;
+    const stop = countdown(T, l => { tl = l; $('#tm').style.width = (l / T * 100) + '%'; $('#tbar').classList.toggle('low', l <= 6); });
+    $('#hw').onclick = () => { heard = true; say(w); };
     $('#del').onclick = () => { ans.pop(); draw(); };
     function draw() {
       $('#ans').innerHTML = w.split('').map((_, k) => `<span class="wchip lt">${ans[k] ? esc(ans[k].c) : '&nbsp;'}</span>`).join('');
       $('#pool').innerHTML = letters.map((l, k) => ans.includes(l) ? '' : `<button class="wchip lt" data-k="${k}">${esc(l.c)}</button>`).join('');
-      $$('#pool [data-k]').forEach(b => b.onclick = () => { ans.push(letters[+b.dataset.k]); draw(); if (ans.length === w.length) check(); });
+      $$('#pool [data-k]').forEach(b => b.onclick = () => { ans.push(letters[+b.dataset.k]); tone([500 + ans.length * 50], .04); draw(); if (ans.length === w.length) check(); });
     }
     async function check() {
       const s2 = ans.map(l => l.c).join('');
-      if (s2 === w) { $('#ans').classList.add('ok'); good(); if (first) { got++; fixWrong(w); } await say(w); await wait(400); i++; i < list.length ? round() : finish('Buchstabensalat', got, list.length, () => play('scramble')); }
-      else { first = false; bad(); const a = $('#ans'); a.classList.remove('no'); void a.offsetWidth; a.classList.add('no'); $('#fb').innerHTML = `<p class="why center">Fast! Der erste Buchstabe ist <b>${esc(w[0])}</b>. Lösche und probier nochmal.</p>`; }
+      if (s2 === w) {
+        stop(); loopStop = null;
+        $('#ans').classList.add('ok'); good(); fixWrong(w); g.hit($('#ans'), 20);
+        if (!heard) g.bonus($('#ans'), tl, `Zeitbonus +${tl}`);
+        await say(w); await wait(500); i++; i < list.length ? round() : finish('Buchstabensalat', g.ok, list.length, () => play('scramble'), g);
+      } else {
+        bad(); const a = $('#ans'); a.classList.remove('no'); void a.offsetWidth; a.classList.add('no');
+        if (g.miss()) { stop(); loopStop = null; await wait(900); return finish('Buchstabensalat', g.ok, list.length, () => play('scramble'), g); }
+        $('#fb').innerHTML = `<p class="why center">Fast! Der erste Buchstabe ist <b>${esc(w[0])}</b>. Lösche und probier nochmal.</p>`;
+      }
     }
     draw();
   }
   round();
+}
+
+/* ---------- Spiel: Quizduell ---------- */
+function duelCats() {
+  const deck = (list, make) => { let d = []; return () => { if (!d.length) d = shuffle(list.slice()); return make(d.pop()); }; };
+  const fixed = en => ([q, ...a]) => { // en: Frage ist Englisch und wird vorgelesen; „Was heißt …“: deutsche Antworten
+    const de = /^Was heißt/.test(q), quote = (q.match(/„(.+?)“/) || [])[1] || '';
+    return { q, sayQ: en ? q.replace(/_+/g, ' … ').replace(/[„“]/g, '') : de ? quote : '', a: shuffle(a.map((o, k) => ({ html: esc(o), ok: k === 0 }))), sayA: de ? '' : a[0] };
+  };
+  if (kid === 'jonah') {
+    const cats = Object.values(JT).filter(t => t.items.length >= 4).map(t => ({
+      n: t.de, gen: () => {
+        const it = pickN(t.items, 1)[0], all = shuffle([it, ...pickN(t.items.filter(x => x.en !== it.en), 3)]);
+        return Math.random() < .5
+          ? { q: 'Was hörst du?', sayQ: it.en, a: all.map(o => ({ html: pic(o), ok: o === it })), sayA: it.en, pics: true }
+          : { q: 'What is this?', big: pic(it), a: all.map(o => ({ html: esc(o.en), ok: o === it })), sayA: it.en };
+      }
+    }));
+    cats.push({ n: 'Sätze', gen: deck(JQUIZ, fixed(false)) });
+    return cats;
+  }
+  const voc = MVOC.filter(v => !/\(/.test(v.en));
+  return [...MQUIZ.map(c => ({ n: c.n, gen: deck(c.qs, fixed(true)) })), {
+    n: 'Vocabulary', gen: () => {
+      const it = pickN(voc, 1)[0], all = shuffle([it, ...pickN(voc.filter(v => v.en !== it.en), 3)]);
+      return Math.random() < .5
+        ? { q: `What does „${it.en}“ mean?`, sayQ: `What does ${it.en} mean?`, a: all.map(o => ({ html: esc(o.de), ok: o === it })), sayA: it.en }
+        : { q: `Wie heißt „${it.de}“ auf Englisch?`, sayQ: '', a: all.map(o => ({ html: esc(o.en), ok: o === it })), sayA: it.en };
+    }
+  }];
+}
+function duel() {
+  const J = kid === 'jonah', R = 3, Q = 3, T = J ? 20 : 15, k = K();
+  const cats = duelCats();
+  const P = [{ name: k.name, res: [] }, { name: k.pet, res: [], bot: true }];
+  const rounds = [];
+  let acc = J ? .6 : .65;
+  const total = p => P[p].res.flat().filter(Boolean).length;
+  const av = p => P[p].bot ? `<img src="${k.img}" alt="${esc(k.pet)}">` : `<span class="avl">${esc(P[p].name[0] || '?')}</span>`;
+  function setupScreen() {
+    app.innerHTML = bar('Quizduell') + `<main class="wrap">${coach(J ? 'Quiz time! Can you beat me?' : 'Quiz duel! Are you ready?', `Quizduell auf Englisch: ${R} Runden, je ${Q} Fragen. Wer mehr richtig hat, gewinnt!`)}
+      <div class="tiles">
+        <button class="tile" id="bot"><span class="ic"><img src="${k.img}" alt="" style="width:44px;height:44px;object-fit:contain"></span><span><b>Gegen ${esc(k.pet)}</b><span>${esc(k.pet)} spielt mit – mal sehen, wer gewinnt!</span></span></button>
+        <button class="tile" id="two"><span class="ic">${I.chat}</span><span><b>Zu zweit</b><span>Handy weitergeben, z. B. an Mama, Papa oder ${J ? 'Marla' : 'Jonah'}</span></span></button>
+      </div>
+      <div id="nm" class="panel hide" style="margin-top:14px"><label class="small mut" for="p2">Name von Spieler 2</label><input id="p2" maxlength="14" placeholder="Spieler 2" autocomplete="off"><div class="row" style="margin-top:10px"><button class="btn" id="go2">Los geht's!</button></div></div></main>`;
+    bindBar();
+    $('#bot').onclick = () => { nextRound(); };
+    $('#two').onclick = () => { $('#nm').classList.remove('hide'); $('#p2').focus(); };
+    $('#go2').onclick = () => { P[1] = { name: ($('#p2').value.trim() || 'Spieler 2').slice(0, 14), res: [] }; nextRound(); };
+  }
+  function vsHead() {
+    return `<div class="vs"><div>${av(0)}<b>${esc(P[0].name)}</b></div><div class="sc">${total(0)} : ${total(1)}</div><div>${av(1)}<b>${esc(P[1].name)}</b></div></div>`;
+  }
+  function nextRound() {
+    const r = rounds.length;
+    if (r === R) return end();
+    const chooser = r % 2 === 0 ? 0 : 1;
+    const used = rounds.map(x => x.cat.n);
+    const offer = pickN(cats.filter(c => !used.includes(c.n)), 3);
+    const pickCat = c => { rounds.push({ cat: c, qs: Array.from({ length: Q }, () => c.gen()) }); P.forEach(p => p.res.push([])); handover(P[1].bot ? [0] : [chooser, 1 - chooser], 0); };
+    app.innerHTML = bar('Quizduell') + `<main class="wrap">${vsHead()}<h3 class="sec center">Runde ${r + 1} von ${R}</h3>
+      <p class="center lead">${P[chooser].bot ? `${esc(P[chooser].name)} wählt eine Kategorie …` : `${esc(P[chooser].name)}, wähle eine Kategorie!`}</p>
+      <div class="opts">${offer.map((c, i) => `<button class="opt catb" data-c="${i}">${esc(c.n)}</button>`).join('')}</div></main>`;
+    bindBar(() => go(hub));
+    if (P[chooser].bot) {
+      const pick = Math.random() * offer.length | 0, bs = $$('.catb');
+      bs.forEach(b => b.disabled = true);
+      let s = 0; const iv = setInterval(() => { bs.forEach((b, i) => b.classList.toggle('sel', i === s % bs.length)); tone([500 + s * 30], .03); s++; if (s > 6 + pick) { clearInterval(iv); bs.forEach((b, i) => b.classList.toggle('sel', i === pick)); setTimeout(() => screen === 'duel' && pickCat(offer[pick]), 900); } }, 220);
+      loopStop = () => clearInterval(iv);
+    } else $$('.catb').forEach(b => b.onclick = () => pickCat(offer[+b.dataset.c]));
+  }
+  function handover(order, idx) {
+    if (idx >= order.length) return board();
+    const p = order[idx];
+    if (P[1].bot) return ask(p, 0, () => handover(order, idx + 1));
+    app.innerHTML = bar('Quizduell') + `<main class="wrap center">${vsHead()}<div class="panel" style="margin-top:20px"><h2>${esc(P[p].name)} ist dran!</h2>
+      <p class="lead">${idx ? 'Gib das Handy weiter. Nicht spicken!' : `Kategorie: <b>${esc(rounds[rounds.length - 1].cat.n)}</b>`}</p><button class="btn" id="rdy">Ich bin ${esc(P[p].name)} – los!</button></div></main>`;
+    bindBar(() => go(hub));
+    $('#rdy').onclick = () => ask(p, 0, () => handover(order, idx + 1));
+  }
+  function ask(p, qi, done) {
+    const r = rounds.length - 1, rd = rounds[r], q = rd.qs[qi];
+    let busy = false;
+    app.innerHTML = bar('Quizduell') + `<main class="wrap">${vsHead()}
+      <div class="row" style="justify-content:space-between;align-items:center"><span class="lvl">${esc(rd.cat.n)} · ${qi + 1}/${Q}</span>${q.sayQ ? `<button class="ib" id="hq" aria-label="Frage anhören">${I.speak}</button>` : ''}</div>
+      <div class="timer" id="tbar" style="margin-top:10px"><i id="tm" style="width:100%"></i></div>
+      <p class="qq">${esc(q.q)}</p>${q.big ? `<div class="qbig">${q.big}</div>` : ''}
+      <div class="qgrid ${q.pics ? 'pics' : ''}">${q.a.map((o, i) => `<button class="qa" data-i="${i}">${o.html}</button>`).join('')}</div>
+      <div class="botline" id="bl"></div></main>`;
+    bindBar(() => go(hub));
+    if (q.sayQ) { $('#hq').onclick = () => say(q.sayQ); say(q.sayQ); }
+    const stop = countdown(T, l => { $('#tm').style.width = (l / T * 100) + '%'; $('#tbar').classList.toggle('low', l <= 5); if (l <= 3 && l > 0) tone([520], .05); }, () => pick(-1));
+    $$('.qa').forEach(b => b.onclick = () => pick(+b.dataset.i));
+    async function pick(i) {
+      if (busy) return; busy = true; stop(); loopStop = null;
+      const ok = i >= 0 && q.a[i].ok, bs = $$('.qa');
+      bs.forEach((b, j) => { b.disabled = true; if (q.a[j].ok) b.classList.add('ok'); });
+      if (i >= 0 && !ok) bs[i].classList.add('no');
+      if (ok) { good(); floatAt(bs[i], 'Richtig!'); } else { bad(); if (i < 0) floatAt($('.qgrid'), 'Zeit um!', 'neg'); }
+      P[p].res[r][qi] = ok;
+      if (P[1].bot) {
+        const bo = Math.random() < acc; P[1].res[r][qi] = bo;
+        $('#bl').innerHTML = `<img src="${bo ? k.cheer : k.think}" alt=""><span>${esc(k.pet)}: ${bo ? 'richtig' : 'falsch'}</span>`;
+      }
+      $('.vs .sc').textContent = `${total(0)} : ${total(1)}`;
+      if (q.sayA) await say(q.sayA); else await wait(700);
+      await wait(900);
+      if (screen !== 'duel') return;
+      qi + 1 < Q ? ask(p, qi + 1, done) : done();
+    }
+  }
+  function grid() {
+    return `<div class="brd">${rounds.map((rd, r) => `<div class="brow"><span class="sq">${P[0].res[r].map(x => `<i class="${x ? 'ok' : 'no'}"></i>`).join('')}</span><span class="cat">${esc(rd.cat.n)}</span><span class="sq">${P[1].res[r].map(x => `<i class="${x ? 'ok' : 'no'}"></i>`).join('')}</span></div>`).join('')}</div>`;
+  }
+  function board() {
+    const last = rounds.length === R;
+    app.innerHTML = bar('Quizduell') + `<main class="wrap">${vsHead()}${grid()}<div class="center" style="margin-top:16px"><button class="btn" id="nx">${last ? 'Zum Ergebnis' : 'Nächste Runde'}</button></div></main>`;
+    bindBar(() => go(hub));
+    $('#nx').onclick = nextRound;
+  }
+  function end() {
+    const a = total(0), b = total(1), s = S();
+    const head = a > b ? `${P[0].name} gewinnt!` : a < b ? `${P[1].name} gewinnt!` : 'Unentschieden!';
+    if (P[1].bot && a > b) { s.best.duelWins = (s.best.duelWins || 0) + 1; save(); }
+    if (a >= b || !P[1].bot) { win(); confetti(); } else bad();
+    app.innerHTML = bar('Quizduell') + `<main class="wrap done"><img src="${a >= b ? k.cheer : k.img}" alt="${esc(k.pet)}"><h2>${esc(head)}</h2>${vsHead()}${grid()}
+      ${P[1].bot ? `<p class="lead">Siege gegen ${esc(k.pet)}: <b>${s.best.duelWins || 0}</b></p>` : ''}
+      <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="again">${I.redo} Neues Duell</button><button class="btn ghost" id="home">Zur Übersicht</button></div></main>`;
+    bindBar();
+    $('#again').onclick = () => play('duel');
+    $('#home').onclick = () => go(hub);
+    say(P[1].bot ? (a > b ? 'You win! Fantastic!' : a === b ? "It's a draw!" : 'I win this time! Try again!') : 'Well played, both of you!');
+  }
+  setupScreen();
 }
 
 /* ---------- Eltern ---------- */

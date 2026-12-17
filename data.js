@@ -274,3 +274,95 @@ const JSTORY = [
       ["What does Jonah buy?", 'Was kauft Jonah?', ['cap', 'socks', 'book']],
       ["What colour is the cap?", 'Welche Farbe hat die Kappe?', ['green', 'red', 'pink']]] }
 ];
+
+/* ---------- Quizduell: Fragen (erste Antwort ist richtig, wird gemischt) ---------- */
+const JQUIZ = [
+  ['Wie sagt man „Guten Morgen“?', 'Good morning', 'Good night', 'Goodbye', 'Thank you'],
+  ['Wie sagt man „Danke“?', 'Thank you', 'Please', 'Sorry', 'Hello'],
+  ['Wie sagt man „Tschüss“?', 'Goodbye', 'Hello', 'Yes', 'Please'],
+  ['Wie fragst du nach dem Namen?', "What's your name?", 'How old are you?', 'Where are you?', "What's this?"],
+  ['Du bist 8 Jahre alt. Was sagst du?', "I'm eight.", "I'm fine.", "I'm Jonah.", 'I like eight.'],
+  ['Jemand fragt: „How are you?“ Was antwortest du?', "I'm fine, thank you.", "I'm eight.", "It's blue.", 'Goodbye.'],
+  ['Was heißt „I like football“?', 'Ich mag Fußball.', 'Ich spiele Handball.', 'Ich habe einen Ball.', 'Ich bin müde.'],
+  ['Was heißt „Sorry“?', 'Entschuldigung', 'Bitte', 'Danke', 'Hallo'],
+  ['Wie fragst du: „Was ist das?“', "What's this?", 'Who are you?', 'Where is it?', 'How are you?'],
+  ['Wie sagt man „Ich habe Hunger“?', "I'm hungry.", "I'm happy.", "I'm hot.", "I'm here."],
+  ['Was heißt „My favourite colour is red“?', 'Meine Lieblingsfarbe ist Rot.', 'Ich habe ein rotes Auto.', 'Rot ist doof.', 'Ich male rot.'],
+  ['Wie sagt man „Ich habe einen Hund“?', "I've got a dog.", "I'm a dog.", 'I like dogs.', 'The dog is big.'],
+  ['Was heißt „Let\'s play!“?', 'Lass uns spielen!', 'Ich bin müde!', 'Gute Nacht!', 'Hör zu!'],
+  ['Wie sagt man „Gute Nacht“?', 'Good night', 'Good morning', 'Good day', 'Hello'],
+  ['Was heißt „Goal!“ beim Fußball?', 'Tor!', 'Ball!', 'Foul!', 'Pause!']
+];
+const MQUIZ = [
+  { n: 'Grammar', qs: [
+    ['She ___ to school every day.', 'goes', 'go', 'going', 'gone'],
+    ['Yesterday we ___ handball.', 'played', 'play', 'plays', 'playing'],
+    ['There ___ two cats in the garden.', 'are', 'is', 'am', 'be'],
+    ['___ you like pizza?', 'Do', 'Does', 'Are', 'Is'],
+    ['My brother ___ like fish.', "doesn't", "don't", "isn't", 'not'],
+    ['Look! The baby ___.', 'is sleeping', 'sleeps', 'sleep', 'are sleeping'],
+    ['The plural of „child“ is …', 'children', 'childs', 'childes', 'childrens'],
+    ['The plural of „mouse“ is …', 'mice', 'mouses', 'mices', 'mousen'],
+    ['An elephant is ___ than a dog.', 'bigger', 'more big', 'biggest', 'big'],
+    ['This is the ___ day of my life!', 'best', 'goodest', 'better', 'most good'],
+    ['Where ___ you yesterday?', 'were', 'was', 'are', 'did'],
+    ['This is ___ bag. It belongs to Tom.', "Tom's", 'Toms', 'Tom', 'of Tom'],
+    ['I ___ my grandma last weekend.', 'visited', 'visit', 'visits', 'am visiting'],
+    ['We ___ go to bed late. It\'s a school day!', "mustn't", "don't must", 'not must', "mustn't to"]
+  ] },
+  { n: 'UK & London', qs: [
+    ['What is the capital of the United Kingdom?', 'London', 'Manchester', 'Dublin', 'Liverpool'],
+    ["What colour are London's famous double-decker buses?", 'red', 'blue', 'green', 'yellow'],
+    ['Big Ben is the name of a …', 'big bell in a clock tower', 'king', 'bridge', 'park'],
+    ['Which river flows through London?', 'the Thames', 'the Rhine', 'the Seine', 'the Danube'],
+    ['What money do people use in the UK?', 'pounds', 'euros', 'dollars', 'francs'],
+    ['The London Underground is also called …', 'the Tube', 'the Pipe', 'the Hole', 'the Tunnel'],
+    ['On which side of the road do people drive in the UK?', 'on the left', 'on the right', 'in the middle', 'on the pavement'],
+    ['Who lives in Buckingham Palace?', 'the King', 'the Prime Minister', 'Harry Potter', 'the Mayor'],
+    ['Which country is NOT part of the UK?', 'France', 'Scotland', 'Wales', 'England'],
+    ['Fish and chips is a typical British …', 'meal', 'drink', 'dance', 'song']
+  ] },
+  { n: 'Sports & Hobbies', qs: [
+    ['How many players of one team are on the court in handball?', 'seven', 'five', 'eleven', 'six'],
+    ['In football, the player in the goal is the …', 'goalkeeper', 'striker', 'referee', 'coach'],
+    ['The person who makes sure everybody follows the rules is the …', 'referee', 'fan', 'captain', 'goalie'],
+    ['I ___ handball on Tuesdays.', 'play', 'do', 'go', 'make'],
+    ['I ___ swimming every weekend.', 'go', 'play', 'make', 'do'],
+    ['If the score is 2:2, the match is a …', 'draw', 'win', 'loss', 'goal'],
+    ['At a dance show, the dancers perform on a …', 'stage', 'pitch', 'court', 'pool'],
+    ['A team trains with its …', 'coach', 'cook', 'teacher', 'driver'],
+    ['Before a match you should …', 'warm up', 'go to bed', 'eat a lot', 'look away']
+  ] },
+  { n: 'Food & Drink', qs: [
+    ['What are „Pommes“ called in British English?', 'chips', 'crisps', 'cookies', 'pancakes'],
+    ['What are „Kartoffelchips“ called in the UK?', 'crisps', 'chips', 'biscuits', 'crumbs'],
+    ['Which one is a vegetable?', 'carrot', 'apple', 'cherry', 'banana'],
+    ['Which one is NOT a drink?', 'sandwich', 'juice', 'water', 'lemonade'],
+    ['How do you order politely in a café?', "I'd like a hot chocolate, please.", 'Give me hot chocolate.', 'Hot chocolate now!', 'I want hot chocolate, you.'],
+    ['You want to pay in a restaurant. You say: „Can I have the ___, please?“', 'bill', 'money', 'menu', 'table'],
+    ['A typical English breakfast has …', 'eggs and bacon', 'sushi', 'pizza', 'ice cream'],
+    ['What do many British people drink in the afternoon?', 'tea', 'cola', 'milkshakes', 'hot water']
+  ] },
+  { n: 'Animals & Nature', qs: [
+    ['Which animal is the fastest on land?', 'cheetah', 'elephant', 'turtle', 'cow'],
+    ['A baby dog is a …', 'puppy', 'kitten', 'calf', 'chick'],
+    ['A baby cat is a …', 'kitten', 'puppy', 'foal', 'lamb'],
+    ['Owls are usually awake …', 'at night', 'in the morning', 'at lunchtime', 'never'],
+    ['Which animal can fly?', 'eagle', 'horse', 'snake', 'cow'],
+    ['Which season comes after summer?', 'autumn', 'winter', 'spring', 'June'],
+    ['When it is very cold, water turns into …', 'ice', 'steam', 'sand', 'fire'],
+    ['Which month is the shortest?', 'February', 'January', 'March', 'August'],
+    ['Bees make …', 'honey', 'milk', 'jam', 'butter']
+  ] },
+  { n: 'Opposites', qs: [
+    ['The opposite of „big“ is …', 'small', 'tall', 'long', 'fat'],
+    ['The opposite of „early“ is …', 'late', 'soon', 'fast', 'never'],
+    ['The opposite of „cheap“ is …', 'expensive', 'free', 'poor', 'small'],
+    ['The opposite of „always“ is …', 'never', 'often', 'sometimes', 'usually'],
+    ['The opposite of „arrive“ is …', 'leave', 'come', 'stay', 'reach'],
+    ['The opposite of „easy“ is …', 'difficult', 'simple', 'light', 'quick'],
+    ['The opposite of „remember“ is …', 'forget', 'remind', 'learn', 'think'],
+    ['The opposite of „loud“ is …', 'quiet', 'slow', 'bright', 'short'],
+    ['The opposite of „win“ is …', 'lose', 'miss', 'play', 'score']
+  ] }
+];
