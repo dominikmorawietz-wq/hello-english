@@ -272,6 +272,26 @@ canvas{display:block;width:100%;border-radius:22px;touch-action:none;background:
 .brow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:10px 12px}
 .brow .cat{text-align:center;font-weight:800;font-size:14px;color:var(--mut)}
 .sq{display:flex;gap:4px}.sq i{width:20px;height:20px;border-radius:6px}
+
+/* Exit Game */
+.inv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.inv span{background:var(--card);border:2px dashed var(--line);border-radius:12px;padding:8px 4px;text-align:center;font:600 15px Fredoka,sans-serif;color:var(--mut)}
+.inv span.got{border:2px solid #c9a227;background:#fff6d0;color:#5a4300}
+.clue{border:3px solid var(--acc)}
+.note{margin-top:14px;background:#fff6d0;color:#3b2a00;border-radius:6px 22px 6px 22px;padding:16px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.12);transform:rotate(-1.5deg);animation:pop-in .4s}
+.note b{display:block;font:700 40px Fredoka,sans-serif;margin:6px 0 12px;letter-spacing:2px}
+@keyframes pop-in{from{transform:scale(.6) rotate(-8deg);opacity:0}}
+input.okin{border-color:var(--good);background:var(--goodbg)}
+.padlock{max-width:320px;margin:84px auto 0;background:linear-gradient(#e9c46a,#c9962c);border-radius:28px;padding:18px;position:relative;box-shadow:0 10px 24px rgba(0,0,0,.18);transition:transform .6s}
+.padlock:before{content:"";position:absolute;left:50%;top:-70px;width:130px;height:70px;margin-left:-65px;border:16px solid #9aa3ad;border-bottom:0;border-radius:70px 70px 0 0;transition:transform .6s;transform-origin:85% 100%}
+.padlock.open:before{transform:translateY(-22px) rotate(-25deg)}
+.padlock.open{transform:scale(1.05)}
+.padlock .code{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.padlock .code span{background:#fffbea;border-radius:12px;height:56px;display:grid;place-items:center;font:700 32px Fredoka,sans-serif;color:#3b2a00}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.key{background:#fffbea;color:#3b2a00;border-radius:14px;min-height:54px;font:700 24px Fredoka,sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.key:active{transform:translateY(2px);box-shadow:none}
+.key.fn{background:#7a5a12;color:#fff}
 </style>
 </head>
 <body>

@@ -487,3 +487,35 @@ const MQUIZ = [
     ["The opposite of „noisy“ is …", "quiet", "slow", "dark", "empty"]
   ] }
 ];
+
+/* ---------- Exit Game (Marla): Räume mit je 4 Rätseln, jedes Rätsel gibt eine Code-Ziffer ---------- */
+// type: choice (erste Antwort richtig) | type (eintippen, ok = erlaubte Antworten) | listen (Text wird nur vorgelesen, dann choice)
+const ESCAPE = [
+  { t: 'Locked in the classroom', d: 'Nach dem Unterricht eingeschlossen!', img: 'classroom',
+    intro: "After the English lesson you fall asleep in the classroom. When you wake up, the door is locked! Mrs Taylor left four clues. Find the secret code before the caretaker goes home.",
+    de: 'Du bist nach dem Unterricht eingeschlafen und die Tür ist zu. Löse die vier Rätsel, sammle die Code-Ziffern und öffne das Schloss!',
+    puzzles: [
+      { type: 'listen', say: "Hello, this is Mr Jones, the caretaker. I'm going home at six o'clock. If you need help, look for the first clue under the teacher's desk.", q: 'Where is the first clue?', a: ["under the teacher's desk", 'on the board', 'in the bin', 'behind the door'], hint: 'Hör auf das Ende der Nachricht: „look for the first clue …“' },
+      { type: 'type', story: 'Under the desk you find a note with a riddle:', q: 'I have pages and a cover. You can read me, and you need me in every lesson. What am I?', ok: ['book', 'a book', 'schoolbook', 'textbook'], hint: 'Es ist auf Deutsch ein „Buch“.' },
+      { type: 'choice', story: 'Inside the book there is a sentence with a mistake:', q: '„Yesterday Mrs Taylor go to London.“ Which word is wrong?', a: ['go', 'Yesterday', 'London', 'Taylor'], hint: '„Yesterday“ = Vergangenheit. Welches Verb müsste dann in der Vergangenheit stehen?' },
+      { type: 'type', story: 'The last clue is written on the board, but the letters are mixed up:', q: 'R – O – O – D', ok: ['door'], hint: 'Da willst du raus! Auf Deutsch: Tür.' }
+    ] },
+  { t: 'Race at the station', d: 'Erwisch den Zug nach Oxford!', img: 'station',
+    intro: "You are at a big train station in London. Your train to Oxford leaves soon, but your ticket is in a locked box! Find the code before the train leaves.",
+    de: 'Dein Ticket liegt in einer verschlossenen Box. Löse die Rätsel am Bahnhof und knacke das Zahlenschloss, bevor der Zug fährt!',
+    puzzles: [
+      { type: 'listen', say: "Attention, please. The train to Oxford leaves from platform four at twenty past ten. Platform four.", q: 'Which platform does the train to Oxford leave from?', a: ['four', 'fourteen', 'forty', 'two'], hint: 'Die Durchsage nennt das Gleis zweimal.' },
+      { type: 'type', story: 'You look at the big clock. It is ten o\'clock now. The train leaves at twenty past ten.', q: 'How many minutes do you have? (Schreib die Zahl als englisches Wort.)', ok: ['twenty', '20'], hint: 'Von 10:00 bis 10:20 Uhr …' },
+      { type: 'choice', story: 'You read a sign at the ticket office:', q: '„Tickets to Oxford: Adults £12. Children half price.“ How much is a child ticket?', a: ['£6', '£12', '£24', '£2'], hint: '„half price“ = halber Preis.' },
+      { type: 'choice', story: 'You can\'t find platform four. You want to ask a guard politely.', q: 'What do you say?', a: ['Excuse me, where is platform four, please?', 'Where platform four?', 'Hey you, platform four!', 'Excuse me, where are platform four?'], hint: 'Höflich fragen: „Excuse me, … please?“ – und „platform“ ist Einzahl.' }
+    ] },
+  { t: "Paula's lost diary", d: 'Finde Paulas Tagebuch im alten Schloss', img: 'castle',
+    intro: "Paula lost her diary in an old castle! The diary is in a treasure chest with a lock. Paula remembers some clues. Help her find the code!",
+    de: 'Paulas Tagebuch liegt in einer Schatztruhe im Schloss. Hilf ihr, den Code zu finden!',
+    puzzles: [
+      { type: 'listen', say: "Hmm, I think the chest is in the room with lots of books. Yes, I'm sure. It's next to the big window.", q: 'Where is the treasure chest?', a: ['in the library, next to the window', 'in the kitchen, next to the door', 'in the bedroom, under the bed', 'in the garden, behind a tree'], hint: '„the room with lots of books“ – wie heißt so ein Raum?' },
+      { type: 'type', story: 'On the chest there is a riddle:', q: 'What has hands but cannot clap?', ok: ['clock', 'a clock', 'watch', 'a watch'], hint: 'Es hat Zeiger („hands“) und zeigt dir die Zeit.' },
+      { type: 'type', story: 'A second note says:', q: 'The magic word is the opposite of „dark“.', ok: ['light', 'bright'], hint: 'Das Gegenteil von dunkel …' },
+      { type: 'type', story: 'The last page of an old notebook says:', q: '„Last summer Paula (swim) in the lake.“ Type the correct form of „swim“.', ok: ['swam'], hint: '„swim“ ist unregelmäßig: swim – ___ – swum.' }
+    ] }
+];

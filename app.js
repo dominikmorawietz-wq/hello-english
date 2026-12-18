@@ -422,13 +422,14 @@ const GAMES = {
     { id: 'duel', ic: 'duel', t: 'Quizduell', d: 'Quiz gegen Paula oder zu zweit', need: 15, cost: 2 },
     { id: 'build', ic: 'blocks', t: 'Sentence Builder', d: 'Sätze zusammenbauen', need: 20, cost: 2 },
     { id: 'scramble', ic: 'abc', t: 'Buchstabensalat', d: 'Wörter richtig schreiben', need: 35, cost: 3 },
+    { id: 'escape', ic: 'lock', t: 'Exit Game', d: 'Rätsel lösen und aus dem Raum entkommen', need: 30, cost: 3 },
     { id: 'seven', ic: 'ball', t: 'Siebenmeter', d: 'Siebenmeterwerfen gegen ein anderes Team', need: 55, cost: 3 },
     { id: 'fun', ic: 'wing', t: 'Paula fliegt!', d: 'Fliegen und Sterne fangen', need: 75, cost: 5 }]
 };
 let note = '';
 function play(id) {
   const g = GAMES[kid].find(x => x.id === id), s = S();
-  const fn = { bubbles, memory, duel, penalty: () => shootout('football'), fun, rush, build, scramble, seven: () => shootout('handball') }[id];
+  const fn = { bubbles, memory, duel, penalty: () => shootout('football'), fun, rush, build, scramble, seven: () => shootout('handball'), escape: escapePick }[id];
   if (s.total < g.need) { note = `${g.t} wird ab ${g.need} gesammelten Sternen freigeschaltet. Noch ${g.need - s.total} Sterne!`; return go(hub); }
   if (s.wallet < g.cost) { note = `Für ${g.t} brauchst du ${g.cost} Sterne. Dir fehlen noch ${g.cost - s.wallet}. Üben bringt Sterne!`; return go(hub); }
   s.wallet -= g.cost; save();
@@ -1325,6 +1326,113 @@ function duel() {
     say(P[1].bot ? (a > b ? 'You win! Fantastic!' : a === b ? "It's a draw!" : 'I win this time! Try again!') : 'Well played, both of you!');
   }
   setupScreen();
+}
+
+/* ---------- Spiel: Exit Game (Marla) ---------- */
+const mmss = s => `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`;
+function escapePick() {
+  const b = S().best;
+  app.innerHTML = bar('Exit Game') + `<main class="wrap">${coach("Can you escape?", 'Löse die Rätsel auf Englisch, sammle die Code-Ziffern und öffne das Schloss. Je schneller, desto besser!')}
+    <div class="tiles">${ESCAPE.map((r, i) => `<button class="tile" data-i="${i}">${thumb(r.img, I.lock)}<span><b>${esc(r.t)}</b><span>${esc(r.d)}${b['esc' + i] ? ` · Bestzeit ${mmss(b['esc' + i])}` : ''}</span></span></button>`).join('')}</div></main>`;
+  bindBar();
+  $$('[data-i]').forEach(x => x.onclick = () => go(escapeRoom, +x.dataset.i));
+}
+function escapeRoom(ri) {
+  const room = ESCAPE[ri], P = room.puzzles, code = P.map(() => Math.random() * 10 | 0);
+  let i = 0, pen = 0, t0 = 0, clean = 0, iv = 0;
+  const secs = () => Math.floor((Date.now() - t0) / 1000) + pen;
+  const slots = () => `<div class="inv">${P.map((_, k) => `<span class="${k < i ? 'got' : ''}">${k < i ? NUMW[code[k]].toUpperCase() : '?'}</span>`).join('')}</div>`;
+  const head = () => `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><span class="lvl">Rätsel ${Math.min(i + 1, P.length)}/${P.length}</span><span class="lvl" id="tm">${mmss(t0 ? secs() : 0)}</span></div>${slots()}`;
+  const penalty = (el, s) => { pen += s; floatAt(el, `+${s} s`, 'neg'); };
+  function startClock() { t0 = Date.now(); iv = setInterval(() => { const t = $('#tm'); if (t) t.textContent = mmss(secs()); }, 1000); loopStop = () => clearInterval(iv); }
+  function intro() {
+    app.innerHTML = bar(room.t) + `<main class="wrap">${scene(room.img, room.t)}
+      <div class="panel"><p class="lead" style="margin-top:0"><span class="en" style="font-weight:800">${esc(room.intro)}</span></p><p class="mut" style="margin:0">${esc(room.de)}</p>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" id="hi">${I.speak} Anhören</button><button class="btn" id="go">Los geht's!</button></div></div>
+      <p class="small mut">Tipp kostet 30 Sekunden, eine falsche Antwort 10 Sekunden.</p></main>`;
+    bindBar(() => go(escapePick));
+    $('#hi').onclick = () => say(room.intro);
+    $('#go').onclick = () => { hush(); startClock(); puzzle(); };
+    say(room.intro);
+  }
+  function puzzle() {
+    if (i >= P.length) return lock();
+    const p = P[i], opts = p.a ? shuffle(p.a.map((t, k) => ({ t, ok: k === 0 }))) : null;
+    app.innerHTML = bar(room.t) + `<main class="wrap">${head()}
+      <div class="panel clue">${p.type === 'listen' ? `<p class="lead" style="margin-top:0">Hör genau zu! Die Nachricht wird nur vorgelesen.</p><button class="big" id="pl">${I.speak} Nachricht anhören</button>` : `<p class="mut" style="margin-top:0">${esc(p.story || '')}</p>`}
+      <p class="qq" style="text-align:left">${esc(p.q)}</p>
+      ${opts ? `<div class="opts">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o.t)}</button>`).join('')}</div>`
+        : `<div class="row"><input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Antwort auf Englisch"><button class="btn" id="ok">Prüfen</button></div>`}
+      <div id="fb"></div><div class="row" style="margin-top:10px"><button class="link small" id="tip">Tipp anzeigen (+30 s)</button></div></div></main>`;
+    bindBar(() => go(hub));
+    let first = true, done = false;
+    if (p.type === 'listen') { $('#pl').onclick = () => say(p.say, 'npc'); say(p.say, 'npc'); }
+    $('#tip').onclick = () => { if ($('#fb').dataset.tip) return; $('#fb').dataset.tip = 1; first = false; penalty($('#tip'), 30); $('#fb').innerHTML = `<p class="why" style="background:var(--soft)">${esc(p.hint)}</p>`; };
+    const solved = async el => {
+      done = true; good(); if (first) clean++;
+      floatAt(el, 'Richtig!');
+      const d = code[i]; i++;
+      $('main').insertAdjacentHTML('beforeend', `<div class="note"><p class="mut" style="margin:0">Du findest einen Zettel mit einer Code-Ziffer:</p><b>${NUMW[d].toUpperCase()}</b><button class="btn" id="nx">${i < P.length ? 'Weiter zum nächsten Rätsel' : 'Zum Schloss'}</button></div>`);
+      $('.inv').outerHTML = slots();
+      $('#nx').onclick = puzzle; $('#nx').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      say(NUMW[d]);
+    };
+    const wrong = (el, msg) => { first = false; bad(); shakeEl(el); penalty(el, 10); if (msg) $('#fb').innerHTML = `<p class="why">${msg}</p>`; };
+    if (opts) $$('.opt').forEach(b => b.onclick = () => {
+      if (done) return;
+      const o = opts[+b.dataset.k];
+      if (o.ok) { b.classList.add('ok'); solved(b); } else { b.classList.add('no'); wrong(b, 'Nicht ganz. Versuch es nochmal!'); }
+    });
+    else {
+      const inp = $('#ans');
+      const norm = s => s.toLowerCase().replace(/[.!?,"„“]/g, '').replace(/\s+/g, ' ').trim();
+      const check = () => {
+        if (done || !inp.value.trim()) return;
+        if (p.ok.map(norm).includes(norm(inp.value))) { inp.classList.add('okin'); inp.disabled = true; solved(inp); }
+        else wrong(inp, 'Das stimmt noch nicht. Achte auf die Schreibweise!');
+      };
+      $('#ok').onclick = check; inp.onkeydown = e => { if (e.key === 'Enter') check(); };
+      inp.focus();
+    }
+  }
+  function lock() {
+    let entry = [];
+    app.innerHTML = bar(room.t) + `<main class="wrap center">${head()}<h2 style="margin:10px 0">Das Schloss</h2>
+      <p class="lead">Übersetze die Wörter in Ziffern und gib den Code ein!</p>
+      <div class="padlock" id="pad"><div class="code">${P.map(() => '<span></span>').join('')}</div>
+      <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 'del', 0, 'ok'].map(k => `<button class="key ${typeof k === 'string' ? 'fn' : ''}" data-k="${k}">${k === 'del' ? '←' : k === 'ok' ? 'OK' : k}</button>`).join('')}</div></div></main>`;
+    bindBar(() => go(hub));
+    const show = () => $$('.code span').forEach((s, k) => s.textContent = entry[k] ?? '');
+    $$('.key').forEach(b => b.onclick = () => {
+      const k = b.dataset.k;
+      if (k === 'del') entry.pop();
+      else if (k === 'ok') {
+        if (entry.length < P.length) return;
+        if (entry.join('') === code.join('')) return opened();
+        bad(); shakeEl($('#pad')); penalty($('#pad'), 20); entry = [];
+      } else if (entry.length < P.length) { entry.push(+k); tone([600 + entry.length * 80], .05); }
+      show();
+    });
+  }
+  async function opened() {
+    clearInterval(iv); loopStop = null;
+    const t = secs(), b = S().best, key = 'esc' + ri, rec = !b[key] || t < b[key];
+    if (rec) { b[key] = t; save(); }
+    $('#pad').classList.add('open'); tone([523, 659, 784, 1046], .12);
+    await wait(900);
+    win(); confetti();
+    const n = t <= 180 ? 3 : t <= 300 ? 2 : 1;
+    app.innerHTML = bar(room.t) + `<main class="wrap done"><img src="${K().cheer}" alt="${K().pet} jubelt"><h2>You escaped!</h2>
+      <div class="starsrow">${[0, 1, 2].map(k => k < n ? I.star : I.starOff).join('')}</div>
+      <p class="bigscore"><b>${mmss(t)}</b> Minuten</p>${rec ? '<div class="newrec">Neue Bestzeit!</div>' : `<p class="mut" style="margin:0">Bestzeit: ${mmss(b[key])}</p>`}
+      <p class="lead">${clean} von ${P.length} Rätseln ohne Fehler und ohne Tipp gelöst.${pen ? ` Strafzeit: ${pen} s.` : ''}</p>
+      <div class="row" style="justify-content:center"><button class="btn" id="again">${I.redo} Anderer Raum</button><button class="btn ghost" id="home">Zur Übersicht</button></div></main>`;
+    bindBar();
+    $('#again').onclick = () => play('escape');
+    $('#home').onclick = () => go(hub);
+    say(rec ? 'You escaped! New record!' : 'You escaped! Well done!');
+  }
+  intro();
 }
 
 /* ---------- Eltern ---------- */
